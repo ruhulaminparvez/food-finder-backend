@@ -17,8 +17,13 @@ export const userResolvers = {
 
     getUserRecommendations: (async (_, { limit = 10 }, context) => {
       requireAuth(context);
+      // Fetch full user document with preferences and location
+      const user = await User.findById(context.user!._id);
+      if (!user) {
+        throw new Error('User not found');
+      }
       const { RecommendationService } = await import('../../services/recommendation.service');
-      return RecommendationService.getRecommendations(context.user!, limit);
+      return RecommendationService.getRecommendations(user, limit);
     }) as ResolverFn<{ limit?: number }>,
   },
 

@@ -21,10 +21,17 @@ export class RecommendationService {
   ): Promise<RecommendationResult[]> {
     const { location, preferences } = user;
 
+    // Check if user has valid location (not default 0,0)
+    const hasValidLocation = location && location.lat !== 0 && location.lng !== 0;
+    
     // Get all restaurants with populated data
     const restaurants = await Restaurant.find({})
       .populate('ownerId', 'name email')
       .lean();
+
+    if (restaurants.length === 0) {
+      return [];
+    }
 
     // Get crowd data for all restaurants
     const crowdDataMap = new Map();
@@ -56,25 +63,35 @@ export class RecommendationService {
     const scoredRestaurants: RecommendationResult[] = [];
 
     for (const restaurant of restaurants) {
+      // Skip restaurants without valid location data
+      if (!restaurant.location || !restaurant.location.coordinates || !Array.isArray(restaurant.location.coordinates)) {
+        continue;
+      }
+
       const reasons: string[] = [];
       let score = 0;
 
-      // 1. Distance score (0-30 points)
-      const distance = calculateDistance(
-        location.lat,
-        location.lng,
-        restaurant.location.coordinates[1],
-        restaurant.location.coordinates[0]
-      );
+      // 1. Distance score (0-30 points) - only if user has valid location
+      if (hasValidLocation && restaurant.location && restaurant.location.coordinates) {
+        const distance = calculateDistance(
+          location.lat,
+          location.lng,
+          restaurant.location.coordinates[1],
+          restaurant.location.coordinates[0]
+        );
 
-      if (distance > preferences.maxDistance) {
-        continue; // Skip restaurants beyond max distance
-      }
+        if (distance > preferences.maxDistance) {
+          continue; // Skip restaurants beyond max distance
+        }
 
-      const distanceScore = Math.max(0, 30 * (1 - distance / preferences.maxDistance));
-      score += distanceScore;
-      if (distanceScore > 20) {
-        reasons.push('Close to your location');
+        const distanceScore = Math.max(0, 30 * (1 - distance / preferences.maxDistance));
+        score += distanceScore;
+        if (distanceScore > 20) {
+          reasons.push('Close to your location');
+        }
+      } else {
+        // If no valid location, give neutral distance score
+        score += 15;
       }
 
       // 2. Cuisine preference match (0-25 points)
