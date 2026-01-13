@@ -12,6 +12,9 @@ async function startServer() {
     // Connect to MongoDB
     await connectDB();
 
+    // Start Apollo Server
+    await apolloServer.start();
+
     // Apply Apollo Server middleware
     apolloServer.applyMiddleware({ app: app as any, path: '/graphql' });
 
@@ -28,13 +31,15 @@ async function startServer() {
 }
 
 // Handle graceful shutdown
-process.on('SIGTERM', () => {
+process.on('SIGTERM', async () => {
   console.log('SIGTERM signal received: closing HTTP server');
+  await apolloServer.stop();
   process.exit(0);
 });
 
-process.on('SIGINT', () => {
+process.on('SIGINT', async () => {
   console.log('SIGINT signal received: closing HTTP server');
+  await apolloServer.stop();
   process.exit(0);
 });
 
