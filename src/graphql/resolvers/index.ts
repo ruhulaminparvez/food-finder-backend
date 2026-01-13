@@ -122,31 +122,155 @@ export const resolvers: GraphQLResolvers = {
     id: (parent: any) => {
       return parent._id ? parent._id.toString() : parent.id;
     },
+    restaurantId: (parent: any) => {
+      // Handle populated restaurantId (full restaurant object from populate)
+      if (parent.restaurantId && typeof parent.restaurantId === 'object') {
+        // Check if it's a populated Mongoose document or plain object
+        if (parent.restaurantId._id) {
+          return parent.restaurantId._id.toString();
+        }
+        // If it's an ObjectId directly
+        if (parent.restaurantId.toString && typeof parent.restaurantId.toString === 'function') {
+          return parent.restaurantId.toString();
+        }
+      }
+      // Handle ObjectId or string
+      if (parent.restaurantId) {
+        if (typeof parent.restaurantId === 'string') {
+          return parent.restaurantId;
+        }
+        if (parent.restaurantId.toString && typeof parent.restaurantId.toString === 'function') {
+          return parent.restaurantId.toString();
+        }
+      }
+      return null;
+    },
     restaurant: async (parent: any) => {
-      await parent.populate('restaurantId');
-      return parent.restaurantId;
+      // If already populated, return it
+      if (parent.restaurantId && typeof parent.restaurantId === 'object' && parent.restaurantId._id) {
+        return parent.restaurantId;
+      }
+      // Otherwise populate it
+      if (parent.populate) {
+        await parent.populate('restaurantId');
+        return parent.restaurantId;
+      }
+      return null;
     },
   },
   Review: {
     id: (parent: any) => {
       return parent._id ? parent._id.toString() : parent.id;
     },
+    userId: (parent: any) => {
+      // Handle populated userId (full user object from populate)
+      if (parent.userId && typeof parent.userId === 'object') {
+        // Check if it's a populated Mongoose document or plain object
+        if (parent.userId._id) {
+          return parent.userId._id.toString();
+        }
+        // If it's an ObjectId directly
+        if (parent.userId.toString && typeof parent.userId.toString === 'function') {
+          return parent.userId.toString();
+        }
+      }
+      // Handle ObjectId or string
+      if (parent.userId) {
+        if (typeof parent.userId === 'string') {
+          return parent.userId;
+        }
+        if (parent.userId.toString && typeof parent.userId.toString === 'function') {
+          return parent.userId.toString();
+        }
+      }
+      return null;
+    },
+    restaurantId: (parent: any) => {
+      // Handle populated restaurantId (full restaurant object from populate)
+      if (parent.restaurantId && typeof parent.restaurantId === 'object') {
+        // Check if it's a populated Mongoose document or plain object
+        if (parent.restaurantId._id) {
+          return parent.restaurantId._id.toString();
+        }
+        // If it's an ObjectId directly
+        if (parent.restaurantId.toString && typeof parent.restaurantId.toString === 'function') {
+          return parent.restaurantId.toString();
+        }
+      }
+      // Handle ObjectId or string
+      if (parent.restaurantId) {
+        if (typeof parent.restaurantId === 'string') {
+          return parent.restaurantId;
+        }
+        if (parent.restaurantId.toString && typeof parent.restaurantId.toString === 'function') {
+          return parent.restaurantId.toString();
+        }
+      }
+      return null;
+    },
     user: async (parent: any) => {
-      await parent.populate('userId');
-      return parent.userId;
+      // If already populated, return it
+      if (parent.userId && typeof parent.userId === 'object' && parent.userId._id) {
+        return parent.userId;
+      }
+      // Otherwise populate it
+      if (parent.populate) {
+        await parent.populate('userId');
+        return parent.userId;
+      }
+      return null;
     },
     restaurant: async (parent: any) => {
-      await parent.populate('restaurantId');
-      return parent.restaurantId;
+      // If already populated, return it
+      if (parent.restaurantId && typeof parent.restaurantId === 'object' && parent.restaurantId._id) {
+        return parent.restaurantId;
+      }
+      // Otherwise populate it
+      if (parent.populate) {
+        await parent.populate('restaurantId');
+        return parent.restaurantId;
+      }
+      return null;
     },
   },
   CrowdData: {
     id: (parent: any) => {
       return parent._id ? parent._id.toString() : parent.id;
     },
+    restaurantId: (parent: any) => {
+      // Handle populated restaurantId (full restaurant object from populate)
+      if (parent.restaurantId && typeof parent.restaurantId === 'object') {
+        // Check if it's a populated Mongoose document or plain object
+        if (parent.restaurantId._id) {
+          return parent.restaurantId._id.toString();
+        }
+        // If it's an ObjectId directly
+        if (parent.restaurantId.toString && typeof parent.restaurantId.toString === 'function') {
+          return parent.restaurantId.toString();
+        }
+      }
+      // Handle ObjectId or string
+      if (parent.restaurantId) {
+        if (typeof parent.restaurantId === 'string') {
+          return parent.restaurantId;
+        }
+        if (parent.restaurantId.toString && typeof parent.restaurantId.toString === 'function') {
+          return parent.restaurantId.toString();
+        }
+      }
+      return null;
+    },
     restaurant: async (parent: any) => {
-      await parent.populate('restaurantId');
-      return parent.restaurantId;
+      // If already populated, return it
+      if (parent.restaurantId && typeof parent.restaurantId === 'object' && parent.restaurantId._id) {
+        return parent.restaurantId;
+      }
+      // Otherwise populate it
+      if (parent.populate) {
+        await parent.populate('restaurantId');
+        return parent.restaurantId;
+      }
+      return null;
     },
   },
   User: {

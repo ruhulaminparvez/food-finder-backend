@@ -30,20 +30,31 @@ export class ReviewService {
       throw new Error('Restaurant not found');
     }
 
-    // Check if user already reviewed this restaurant
-    const existingReview = await Review.findOne({ userId, restaurantId });
-    if (existingReview) {
-      throw new Error('You have already reviewed this restaurant');
-    }
+    const mongoose = await import('mongoose');
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const restaurantObjectId = new mongoose.Types.ObjectId(restaurantId);
 
-    const review = new Review({
-      userId,
-      restaurantId,
-      rating,
-      comment,
+    // Check if user already reviewed this restaurant
+    let review = await Review.findOne({ 
+      userId: userObjectId, 
+      restaurantId: restaurantObjectId 
     });
 
-    await review.save();
+    if (review) {
+      // Update existing review
+      review.rating = rating;
+      review.comment = comment;
+      await review.save();
+    } else {
+      // Create new review
+      review = new Review({
+        userId: userObjectId,
+        restaurantId: restaurantObjectId,
+        rating,
+        comment,
+      });
+      await review.save();
+    }
 
     // Update restaurant rating
     await RestaurantService.updateRestaurantRating(restaurantId);
