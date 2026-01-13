@@ -95,7 +95,12 @@ export const resolvers: GraphQLResolvers = {
     },
     crowdData: async (parent: any) => {
       const { CrowdData } = await import('../../models/CrowdData');
-      return CrowdData.findOne({ restaurantId: parent._id });
+      const mongoose = await import('mongoose');
+      // Handle both Mongoose document and plain object formats
+      const restaurantId = parent._id || parent.id;
+      if (!restaurantId) return null;
+      const objectId = new mongoose.Types.ObjectId(restaurantId.toString());
+      return CrowdData.findOne({ restaurantId: objectId });
     },
     location: (parent: any) => {
       if (!parent.location) {
