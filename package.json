@@ -17,7 +17,7 @@
     "graphql",
     "mongodb"
   ],
-  "author": "",
+  "author": "Ruhul Amin Parvez",
   "license": "ISC",
   "dependencies": {
     "@apollo/server": "^4.9.5",
