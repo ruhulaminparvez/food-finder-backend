@@ -51,12 +51,14 @@ export class AnalyticsService {
       restaurantMap.set(restaurant._id.toString(), restaurant);
     });
 
-    const restaurantStats: RestaurantStats[] = mostVisitedRestaurants.map((item) => ({
-      restaurant: restaurantMap.get(item._id.toString()),
-      visitCount: item.reviewCount,
-      averageRating: Math.round(item.averageRating * 10) / 10,
-      reviewCount: item.reviewCount,
-    }));
+    const restaurantStats: RestaurantStats[] = mostVisitedRestaurants
+      .filter((item) => restaurantMap.has(item._id.toString())) // Filter out restaurants that don't exist
+      .map((item) => ({
+        restaurant: restaurantMap.get(item._id.toString()),
+        visitCount: item.reviewCount,
+        averageRating: Math.round(item.averageRating * 10) / 10,
+        reviewCount: item.reviewCount,
+      }));
 
     // Average ratings across all restaurants
     const allRatings = await Review.aggregate([
@@ -70,18 +72,20 @@ export class AnalyticsService {
 
     const averageRatings = allRatings.length > 0 ? allRatings[0].averageRating : 0;
 
-    // Crowd trends
+    // Crowd trends - filter out entries with null or invalid restaurant references
     const crowdDataList = await CrowdData.find({})
       .populate('restaurantId', 'name description')
       .sort({ lastUpdated: -1 })
       .limit(20);
 
-    const crowdTrends: CrowdTrend[] = crowdDataList.map((data) => ({
-      restaurant: data.restaurantId,
-      crowdLevel: data.crowdLevel,
-      currentVisitors: data.currentVisitors,
-      lastUpdated: data.lastUpdated,
-    }));
+    const crowdTrends: CrowdTrend[] = crowdDataList
+      .filter((data) => data.restaurantId && data.restaurantId._id) // Filter out null/invalid restaurant references
+      .map((data) => ({
+        restaurant: data.restaurantId,
+        crowdLevel: data.crowdLevel,
+        currentVisitors: data.currentVisitors,
+        lastUpdated: data.lastUpdated,
+      }));
 
     return {
       totalRestaurants,

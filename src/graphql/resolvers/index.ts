@@ -44,13 +44,10 @@ export const resolvers: GraphQLResolvers = {
     ...reviewResolvers.Mutation,
     ...crowdResolvers.Mutation,
   },
-  User: {
-    favoriteRestaurants: async (parent: any) => {
-      await parent.populate('favoriteRestaurants');
-      return parent.favoriteRestaurants;
-    },
-  },
   Restaurant: {
+    id: (parent: any) => {
+      return parent._id ? parent._id.toString() : parent.id;
+    },
     owner: async (parent: any) => {
       await parent.populate('ownerId');
       return parent.ownerId;
@@ -77,12 +74,18 @@ export const resolvers: GraphQLResolvers = {
     },
   },
   Menu: {
+    id: (parent: any) => {
+      return parent._id ? parent._id.toString() : parent.id;
+    },
     restaurant: async (parent: any) => {
       await parent.populate('restaurantId');
       return parent.restaurantId;
     },
   },
   Review: {
+    id: (parent: any) => {
+      return parent._id ? parent._id.toString() : parent.id;
+    },
     user: async (parent: any) => {
       await parent.populate('userId');
       return parent.userId;
@@ -93,9 +96,21 @@ export const resolvers: GraphQLResolvers = {
     },
   },
   CrowdData: {
+    id: (parent: any) => {
+      return parent._id ? parent._id.toString() : parent.id;
+    },
     restaurant: async (parent: any) => {
       await parent.populate('restaurantId');
       return parent.restaurantId;
+    },
+  },
+  User: {
+    id: (parent: any) => {
+      return parent._id ? parent._id.toString() : parent.id;
+    },
+    favoriteRestaurants: async (parent: any) => {
+      await parent.populate('favoriteRestaurants');
+      return parent.favoriteRestaurants;
     },
   },
 };
