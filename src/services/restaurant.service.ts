@@ -40,7 +40,8 @@ export class RestaurantService {
       .limit(limit)
       .skip(offset)
       .sort({ 'rating.average': -1, createdAt: -1 })
-      .lean();
+      .lean()
+      .exec();
 
     // Filter by distance if location provided
     if (filter.location && filter.maxDistance) {
@@ -59,7 +60,8 @@ export class RestaurantService {
   }
 
   static async getRestaurantById(id: string): Promise<IRestaurant | null> {
-    return Restaurant.findById(id).populate('ownerId', 'name email');
+    const restaurant = await Restaurant.findById(id).populate('ownerId', 'name email').exec();
+    return restaurant as unknown as IRestaurant | null;
   }
 
   static async searchRestaurants(

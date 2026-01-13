@@ -48,9 +48,40 @@ export const resolvers: GraphQLResolvers = {
     id: (parent: any) => {
       return parent._id ? parent._id.toString() : parent.id;
     },
+    ownerId: (parent: any) => {
+      // Handle populated ownerId (full user object from populate)
+      if (parent.ownerId && typeof parent.ownerId === 'object') {
+        // Check if it's a populated Mongoose document or plain object
+        if (parent.ownerId._id) {
+          return parent.ownerId._id.toString();
+        }
+        // If it's an ObjectId directly
+        if (parent.ownerId.toString && typeof parent.ownerId.toString === 'function') {
+          return parent.ownerId.toString();
+        }
+      }
+      // Handle ObjectId or string
+      if (parent.ownerId) {
+        if (typeof parent.ownerId === 'string') {
+          return parent.ownerId;
+        }
+        if (parent.ownerId.toString && typeof parent.ownerId.toString === 'function') {
+          return parent.ownerId.toString();
+        }
+      }
+      return null;
+    },
     owner: async (parent: any) => {
-      await parent.populate('ownerId');
-      return parent.ownerId;
+      // If already populated, return it
+      if (parent.ownerId && typeof parent.ownerId === 'object' && parent.ownerId._id) {
+        return parent.ownerId;
+      }
+      // Otherwise populate it
+      if (parent.populate) {
+        await parent.populate('ownerId');
+        return parent.ownerId;
+      }
+      return null;
     },
     menuItems: async (parent: any) => {
       const { Menu } = await import('../../models/Menu');
@@ -67,10 +98,24 @@ export const resolvers: GraphQLResolvers = {
       return CrowdData.findOne({ restaurantId: parent._id });
     },
     location: (parent: any) => {
-      return {
-        lat: parent.location.coordinates[1],
-        lng: parent.location.coordinates[0],
-      };
+      if (!parent.location) {
+        return { lat: 0, lng: 0 };
+      }
+      // Handle both Mongoose document and plain object formats
+      if (parent.location.coordinates && Array.isArray(parent.location.coordinates)) {
+        return {
+          lat: parent.location.coordinates[1],
+          lng: parent.location.coordinates[0],
+        };
+      }
+      // If already in {lat, lng} format, return as is
+      if (parent.location.lat !== undefined && parent.location.lng !== undefined) {
+        return {
+          lat: parent.location.lat,
+          lng: parent.location.lng,
+        };
+      }
+      return { lat: 0, lng: 0 };
     },
   },
   Menu: {

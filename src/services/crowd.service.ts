@@ -3,7 +3,9 @@ import { Restaurant } from '../models/Restaurant';
 
 export class CrowdService {
   static async getLiveCrowdData(restaurantId: string): Promise<ICrowdData | null> {
-    return CrowdData.findOne({ restaurantId }).populate('restaurantId', 'name');
+    const mongoose = await import('mongoose');
+    const objectId = new mongoose.Types.ObjectId(restaurantId);
+    return CrowdData.findOne({ restaurantId: objectId }).populate('restaurantId', 'name');
   }
 
   static async updateCrowdData(

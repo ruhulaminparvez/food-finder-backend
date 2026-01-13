@@ -3,7 +3,9 @@ import { Restaurant } from '../models/Restaurant';
 
 export class MenuService {
   static async getMenuByRestaurant(restaurantId: string): Promise<IMenu[]> {
-    return Menu.find({ restaurantId }).sort({ category: 1, name: 1 });
+    const mongoose = await import('mongoose');
+    const objectId = new mongoose.Types.ObjectId(restaurantId);
+    return Menu.find({ restaurantId: objectId }).sort({ category: 1, name: 1 });
   }
 
   static async createMenuItem(input: any, ownerId: string): Promise<IMenu> {

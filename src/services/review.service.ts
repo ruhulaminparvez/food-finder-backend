@@ -8,7 +8,9 @@ export class ReviewService {
     limit: number = 20,
     offset: number = 0
   ): Promise<IReview[]> {
-    return Review.find({ restaurantId })
+    const mongoose = await import('mongoose');
+    const objectId = new mongoose.Types.ObjectId(restaurantId);
+    return Review.find({ restaurantId: objectId })
       .populate('userId', 'name email')
       .populate('restaurantId', 'name')
       .sort({ createdAt: -1 })
