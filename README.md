@@ -49,7 +49,7 @@ backend/
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone ruhulaminparvez/food-finder-backend
    cd food-finder-backend
    ```
 
