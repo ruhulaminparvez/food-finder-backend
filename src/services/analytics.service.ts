@@ -52,7 +52,16 @@ export class AnalyticsService {
     });
 
     const restaurantStats: RestaurantStats[] = mostVisitedRestaurants
-      .filter((item) => restaurantMap.has(item._id.toString())) // Filter out restaurants that don't exist
+      .filter((item) => {
+        const restaurant = restaurantMap.get(item._id.toString());
+        // Filter out restaurants that don't exist or are missing required fields
+        return restaurant && 
+               restaurant._id && 
+               restaurant.cuisineType && 
+               restaurant.name && 
+               restaurant.description &&
+               restaurant.address;
+      })
       .map((item) => ({
         restaurant: restaurantMap.get(item._id.toString()),
         visitCount: item.reviewCount,
@@ -74,12 +83,21 @@ export class AnalyticsService {
 
     // Crowd trends - filter out entries with null or invalid restaurant references
     const crowdDataList = await CrowdData.find({})
-      .populate('restaurantId', 'name description')
+      .populate('restaurantId')
       .sort({ lastUpdated: -1 })
       .limit(20);
 
     const crowdTrends: CrowdTrend[] = crowdDataList
-      .filter((data) => data.restaurantId && data.restaurantId._id) // Filter out null/invalid restaurant references
+      .filter((data) => {
+        // Filter out null/invalid restaurant references and restaurants missing required fields
+        const restaurant = data.restaurantId;
+        return restaurant && 
+               restaurant._id && 
+               restaurant.cuisineType && 
+               restaurant.name && 
+               restaurant.description &&
+               restaurant.address;
+      })
       .map((data) => ({
         restaurant: data.restaurantId,
         crowdLevel: data.crowdLevel,
