@@ -96,6 +96,50 @@ export const typeDefs = gql`
     lastUpdated: Date!
   }
 
+  type CartItem {
+    menuItemId: ID!
+    menuItem: Menu
+    quantity: Int!
+    price: Float!
+    name: String!
+  }
+
+  type Cart {
+    id: ID!
+    userId: ID!
+    user: User
+    restaurantId: ID!
+    restaurant: Restaurant
+    items: [CartItem!]!
+    totalAmount: Float!
+    createdAt: Date!
+    updatedAt: Date!
+  }
+
+  type OrderItem {
+    menuItemId: ID!
+    menuItem: Menu
+    quantity: Int!
+    price: Float!
+    name: String!
+  }
+
+  type Order {
+    id: ID!
+    userId: ID!
+    user: User
+    restaurantId: ID!
+    restaurant: Restaurant
+    items: [OrderItem!]!
+    totalAmount: Float!
+    status: OrderStatus!
+    deliveryAddress: String
+    deliveryLocation: Location
+    specialInstructions: String
+    createdAt: Date!
+    updatedAt: Date!
+  }
+
   type AuthPayload {
     token: String!
     user: User!
@@ -116,6 +160,15 @@ export const typeDefs = gql`
     LOW
     MEDIUM
     HIGH
+  }
+
+  enum OrderStatus {
+    PENDING
+    CONFIRMED
+    PREPARING
+    READY
+    COMPLETED
+    CANCELLED
   }
 
   input RegisterInput {
@@ -212,6 +265,13 @@ export const typeDefs = gql`
     crowdLevel: CrowdLevel!
   }
 
+  input CreateOrderInput {
+    restaurantId: ID!
+    deliveryAddress: String
+    deliveryLocation: LocationInput
+    specialInstructions: String
+  }
+
   type Query {
     # User Queries
     me: User
@@ -231,6 +291,15 @@ export const typeDefs = gql`
     # Review Queries
     getReviewsByRestaurant(restaurantId: ID!, limit: Int, offset: Int): [Review!]!
 
+    # Cart Queries
+    getCart(restaurantId: ID!): Cart
+    getUserCarts: [Cart!]!
+
+    # Order Queries
+    getOrderById(orderId: ID!): Order
+    getUserOrders(limit: Int, offset: Int): [Order!]!
+    getRestaurantOrders(restaurantId: ID!, status: OrderStatus, limit: Int, offset: Int): [Order!]!
+
     # Admin Analytics
     getAnalytics: Analytics
   }
@@ -241,6 +310,26 @@ export const typeDefs = gql`
     mostVisitedRestaurants: [RestaurantStats!]!
     averageRatings: Float!
     crowdTrends: [CrowdTrend!]!
+    totalOrders: Int!
+    ordersByStatus: OrderStatusCount!
+    totalRevenue: Float!
+    ordersByDate: [OrderDateStat!]!
+    recentOrders: [Order!]!
+  }
+
+  type OrderStatusCount {
+    pending: Int!
+    confirmed: Int!
+    preparing: Int!
+    ready: Int!
+    completed: Int!
+    cancelled: Int!
+  }
+
+  type OrderDateStat {
+    date: String!
+    count: Int!
+    revenue: Float!
   }
 
   type RestaurantStats {
@@ -268,6 +357,17 @@ export const typeDefs = gql`
     addFavoriteRestaurant(restaurantId: ID!): User!
     removeFavoriteRestaurant(restaurantId: ID!): User!
     addReview(input: CreateReviewInput!): Review!
+
+    # Cart Mutations
+    addToCart(restaurantId: ID!, menuItemId: ID!, quantity: Int): Cart!
+    updateCartItem(restaurantId: ID!, menuItemId: ID!, quantity: Int!): Cart!
+    removeFromCart(restaurantId: ID!, menuItemId: ID!): Cart!
+    clearCart(restaurantId: ID!): Boolean!
+
+    # Order Mutations
+    createOrder(input: CreateOrderInput!): Order!
+    updateOrderStatus(orderId: ID!, status: OrderStatus!): Order!
+    cancelOrder(orderId: ID!): Order!
 
     # Admin Mutations
     createRestaurant(input: CreateRestaurantInput!): Restaurant!

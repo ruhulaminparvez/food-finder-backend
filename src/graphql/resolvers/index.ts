@@ -7,6 +7,8 @@ import { menuResolvers } from './menu.resolver';
 import { reviewResolvers } from './review.resolver';
 import { crowdResolvers } from './crowd.resolver';
 import { analyticsResolvers } from './analytics.resolver';
+import { cartResolvers, cartTypeResolvers } from './cart.resolver';
+import { orderResolvers, orderTypeResolvers } from './order.resolver';
 
 // Date scalar resolver
 const DateScalar = new GraphQLScalarType({
@@ -34,6 +36,8 @@ export const resolvers: GraphQLResolvers = {
     ...menuResolvers.Query,
     ...reviewResolvers.Query,
     ...crowdResolvers.Query,
+    ...cartResolvers.Query,
+    ...orderResolvers.Query,
     ...analyticsResolvers.Query,
   },
   Mutation: {
@@ -43,6 +47,8 @@ export const resolvers: GraphQLResolvers = {
     ...menuResolvers.Mutation,
     ...reviewResolvers.Mutation,
     ...crowdResolvers.Mutation,
+    ...cartResolvers.Mutation,
+    ...orderResolvers.Mutation,
   },
   Restaurant: {
     id: (parent: any) => {
@@ -126,6 +132,13 @@ export const resolvers: GraphQLResolvers = {
   Menu: {
     id: (parent: any) => {
       return parent._id ? parent._id.toString() : parent.id;
+    },
+    name: (parent: any) => {
+      // Ensure name is always a string, never null
+      if (!parent || !parent.name) {
+        return 'Unknown Item';
+      }
+      return parent.name;
     },
     restaurantId: (parent: any) => {
       // Handle populated restaurantId (full restaurant object from populate)
@@ -285,6 +298,34 @@ export const resolvers: GraphQLResolvers = {
     favoriteRestaurants: async (parent: any) => {
       await parent.populate('favoriteRestaurants');
       return parent.favoriteRestaurants;
+    },
+  },
+  Cart: cartResolvers.Cart,
+  CartItem: cartTypeResolvers.CartItem,
+  Order: orderResolvers.Order,
+  OrderItem: orderTypeResolvers.OrderItem,
+  Menu: {
+    id: (parent: any) => {
+      return parent._id ? parent._id.toString() : parent.id;
+    },
+    name: (parent: any) => {
+      // Ensure name is always a string, never null
+      if (!parent || !parent.name) {
+        return 'Unknown Item';
+      }
+      return parent.name;
+    },
+    description: (parent: any) => {
+      return parent.description || null;
+    },
+    price: (parent: any) => {
+      return parent.price || 0;
+    },
+    category: (parent: any) => {
+      return parent.category || 'Uncategorized';
+    },
+    image: (parent: any) => {
+      return parent.image || '';
     },
   },
 };
