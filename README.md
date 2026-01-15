@@ -733,5 +733,4 @@ ISC
 <div align="center">
   <p>Built with ❤️ using Node.js, Express, GraphQL, and MongoDB</p>
   <p>⭐ Star this repo if you find it helpful!</p>
-  <p>Built for WP3 / Final Year Project</p>
 </div>
