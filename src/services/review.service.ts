@@ -43,7 +43,7 @@ export class ReviewService {
     if (review) {
       // Update existing review
       review.rating = rating;
-      review.comment = comment;
+      review.comment = comment || '';
       await review.save();
     } else {
       // Create new review

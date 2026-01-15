@@ -140,6 +140,18 @@ export const resolvers: GraphQLResolvers = {
       }
       return parent.name;
     },
+    description: (parent: any) => {
+      return parent.description || null;
+    },
+    price: (parent: any) => {
+      return parent.price || 0;
+    },
+    category: (parent: any) => {
+      return parent.category || 'Uncategorized';
+    },
+    image: (parent: any) => {
+      return parent.image || '';
+    },
     restaurantId: (parent: any) => {
       // Handle populated restaurantId (full restaurant object from populate)
       if (parent.restaurantId && typeof parent.restaurantId === 'object') {
@@ -304,28 +316,4 @@ export const resolvers: GraphQLResolvers = {
   CartItem: cartTypeResolvers.CartItem,
   Order: orderResolvers.Order,
   OrderItem: orderTypeResolvers.OrderItem,
-  Menu: {
-    id: (parent: any) => {
-      return parent._id ? parent._id.toString() : parent.id;
-    },
-    name: (parent: any) => {
-      // Ensure name is always a string, never null
-      if (!parent || !parent.name) {
-        return 'Unknown Item';
-      }
-      return parent.name;
-    },
-    description: (parent: any) => {
-      return parent.description || null;
-    },
-    price: (parent: any) => {
-      return parent.price || 0;
-    },
-    category: (parent: any) => {
-      return parent.category || 'Uncategorized';
-    },
-    image: (parent: any) => {
-      return parent.image || '';
-    },
-  },
 };

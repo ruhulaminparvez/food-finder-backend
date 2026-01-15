@@ -1,4 +1,4 @@
-import { Cart, ICart, ICartItem } from '../models/Cart';
+import { Cart, ICart } from '../models/Cart';
 import { Menu } from '../models/Menu';
 import { Restaurant } from '../models/Restaurant';
 import mongoose from 'mongoose';
@@ -77,7 +77,6 @@ export class CartService {
       throw new Error('Menu item not found');
     }
 
-    const restaurantObjectId = new mongoose.Types.ObjectId(restaurantId);
     if (menuItem.restaurantId.toString() !== restaurantId) {
       throw new Error('Menu item does not belong to this restaurant');
     }

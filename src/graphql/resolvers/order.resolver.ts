@@ -1,6 +1,6 @@
 import { ResolverFn } from '../types';
 import { OrderService } from '../../services/order.service';
-import { requireAuth, requireAdmin } from '../../utils/graphql-auth';
+import { requireAuth } from '../../utils/graphql-auth';
 import { OrderStatus } from '../../models/Order';
 
 export const orderResolvers = {
@@ -19,7 +19,6 @@ export const orderResolvers = {
       requireAuth(context);
       // Only restaurant owners or admins can view restaurant orders
       const { Restaurant } = await import('../../models/Restaurant');
-      const mongoose = await import('mongoose');
       const restaurant = await Restaurant.findById(restaurantId);
       
       if (!restaurant) {
@@ -56,7 +55,6 @@ export const orderResolvers = {
       if (!order) {
         // Check if user is restaurant owner or admin
         const { Restaurant } = await import('../../models/Restaurant');
-        const mongoose = await import('mongoose');
         const orderDoc = await import('../../models/Order').then(m => m.Order.findById(orderId));
         
         if (!orderDoc) {

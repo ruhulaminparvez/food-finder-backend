@@ -54,7 +54,7 @@ export class AnalyticsService {
 
     const restaurantStats: RestaurantStats[] = mostVisitedRestaurants
       .filter((item) => {
-        const restaurant = restaurantMap.get(item._id.toString());
+        const restaurant = restaurantMap.get(item._id.toString()) as any;
         // Filter out restaurants that don't exist or are missing required fields
         return restaurant && 
                restaurant._id && 
@@ -91,7 +91,7 @@ export class AnalyticsService {
     const crowdTrends: CrowdTrend[] = crowdDataList
       .filter((data) => {
         // Filter out null/invalid restaurant references and restaurants missing required fields
-        const restaurant = data.restaurantId;
+        const restaurant = data.restaurantId as any;
         return restaurant && 
                restaurant._id && 
                restaurant.cuisineType && 
