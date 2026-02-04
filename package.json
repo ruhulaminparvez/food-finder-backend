@@ -20,7 +20,7 @@
   "author": "Ruhul Amin Parvez",
   "license": "ISC",
   "dependencies": {
-    "@apollo/server": "^4.9.5",
+    "@apollo/server": "^4.13.0",
     "@as-integrations/fastify": "^2.1.0",
     "apollo-server-express": "^3.12.1",
     "bcryptjs": "^2.4.3",
